@@ -60,7 +60,8 @@ rule find_dots:
         image = full_well[...,sequencing_channels_slice,:,:].astype(np.float32, copy=True)
         del full_well
 
-        if np.all(image == 0):
+        # empty areas can be filled with either 0 or nan
+        if np.all((image == 0) | np.isnan(image)):
             reads = pandas.DataFrame()
         else:
             #dot_filter = starcall.dotdetection.dot_filter_new(image)

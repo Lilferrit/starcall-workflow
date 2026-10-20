@@ -47,8 +47,9 @@ rule segment_nuclei:
         #data = data.reshape(-1, *data.shape[2:])
 
         dapi = data[nuclearchannel[0],nuclearchannel[1]]
-        if np.all(dapi == 0):
-            tifffile.imwrite(output[0], data[0])
+        # empty areas can be filled with either 0 or nan, x != x checks for nan on any dtype
+        if np.all((dapi == 0) | (dapi != dapi)):
+            tifffile.imwrite(output[0], np.zeros_like(data[0]))
         else:
             del data
             nuclei = starcall.segmentation.segment_nuclei(dapi, method=params.method)
@@ -112,8 +113,8 @@ rule segment_cells:
 
         dapi = data[nuclearchannel[0],nuclearchannel[1]]
         cyto = data[cytochannel[0],cytochannel[1]]
-        if np.all(dapi == 0) or np.all(cyto == 0):
-            tifffile.imwrite(output[0], data[0])
+        if np.all((dapi == 0) | (dapi != dapi)) or np.all((cyto == 0) | (cyto != cyto)):
+            tifffile.imwrite(output[0], np.zeros_like(data[0]))
         else:
             del data
             #del full_well
@@ -195,9 +196,9 @@ rule segment_cells_bases:
         full_well = tifffile.memmap(input[0], mode='r')
         data = full_well[cycles.index(cellpose_cycle)].astype(np.float32)
 
-        if np.all(data == 0):
-            tifffile.imwrite(output[0], data[0])
-            tifffile.imwrite(output[1], data[0])
+        if np.all((data == 0) | (data != data)):
+            tifffile.imwrite(output[0], np.zeros_like(data[0]))
+            tifffile.imwrite(output[1], np.zeros_like(data[0]))
         else:
             dapi = data[nuclearchannel]
             #cyto = data[2]
@@ -250,9 +251,9 @@ rule segment_nuclei_bases:
         full_well = tifffile.memmap(input[0], mode='r')
         data = full_well[-1]
 
-        if np.all(data == 0):
-            tifffile.imwrite(output[0], data[0])
-            tifffile.imwrite(output[1], data[0])
+        if np.all((data == 0) | (data != data)):
+            tifffile.imwrite(output[0], np.zeros_like(data[0]))
+            tifffile.imwrite(output[1], np.zeros_like(data[0]))
         else:
             dapi = data[nuclearchannel]
             del data
