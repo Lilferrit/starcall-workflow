@@ -125,7 +125,8 @@ rule find_dots:
         else:
             raise ValueError("dotdetection.backend should be original, cpu or gpu, not '{}'".format(params.backend))
 
-        if not np.any(image):
+        # empty areas can be filled with 0 or nan, x != x checks for nan on any dtype
+        if np.all((image == 0) | (image != image)):
             reads = pandas.DataFrame()
             if 'diagnostics_summary' in output.keys():
                 # empty placeholders, skipped when plotting

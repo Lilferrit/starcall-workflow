@@ -245,8 +245,8 @@ rule segment_cells_bases:
         full_well = tifffile.memmap(input[0], mode='r')
         data = full_well[cycles.index(cellpose_cycle)].astype(np.float32)
 
-        if np.all(data == 0):
-            tifffile.imwrite(output[0], np.zeros(data.shape, dtype = uint16))
+        if np.all((data == 0) | (data != data)):
+            tifffile.imwrite(output[0], np.zeros(data.shape[-2:], dtype=np.uint16))
         else:
             dapi = data[nuclearchannel]
             #fill dapi and cytoplasm estimation channel NaNs with 0s
@@ -302,8 +302,8 @@ rule segment_nuclei_bases:
         full_well = tifffile.memmap(input[0], mode='r')
         data = full_well[-1]
 
-        if np.all(data == 0):
-            tifffile.imwrite(output[0], np.zeros(data.shape, dtype=uint16)) #returns all zeros 
+        if np.all((data == 0) | (data != data)):
+            tifffile.imwrite(output[0], np.zeros(data.shape[-2:], dtype=np.uint16)) #returns all zeros
         else:
             dapi = data[nuclearchannel]
             dapi = np.nan_to_num(dapi, nan=0.0)
